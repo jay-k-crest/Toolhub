@@ -20,16 +20,10 @@ export function evaluateScientificExpression(expr: string, angleMode: AngleMode 
   try {
     if (!expr || expr.trim() === "") return { result: 0 };
 
-    let sanitized = expr
+    if (expr.length > 1000) return { result: 0, error: "Enter an expression of 1,000 characters or fewer." };
+    const sanitized = expr
       .replace(/×/g, "*")
-      .replace(/÷/g, "/")
-      .replace(/π/g, `${Math.PI}`)
-      .replace(/e/g, `${Math.E}`);
-
-    // Parse factorials (e.g. 5!)
-    sanitized = sanitized.replace(/(\d+)!/g, (_, num) => {
-      return `${factorial(parseInt(num, 10))}`;
-    });
+      .replace(/÷/g, "/");
 
     // Custom Tokenizer & Recursive Descent Evaluator with support for scientific functions
     const result = parseMathExpression(sanitized, angleMode);
@@ -43,10 +37,12 @@ export function evaluateScientificExpression(expr: string, angleMode: AngleMode 
 }
 
 function factorial(n: number): number {
-  if (n < 0) return NaN;
+  if (!Number.isInteger(n) || n < 0 || n > 170) {
+    throw new Error("Factorial requires a whole number from 0 to 170.");
+  }
   if (n === 0 || n === 1) return 1;
   let res = 1;
-  for (let i = 2; i <= Math.min(n, 170); i++) res *= i;
+  for (let i = 2; i <= n; i++) res *= i;
   return res;
 }
 
@@ -98,12 +94,12 @@ class MathParser {
 
   // Term -> Factor ((* | / | %) Factor)*
   private parseTerm(): number {
-    let result = this.parsePower();
+    let result = this.parseUnary();
     while (this.pos < this.str.length) {
       const op = this.peek();
       if (op === "*" || op === "/" || op === "%") {
         this.get();
-        const nextFactor = this.parsePower();
+        const nextFactor = this.parseUnary();
         if (op === "*") result *= nextFactor;
         else if (op === "/") {
           if (nextFactor === 0) throw new Error("Division by zero");
@@ -121,26 +117,31 @@ class MathParser {
   // Power -> Factor (^ Factor)*
   private parsePower(): number {
     let result = this.parseFactor();
+    while (this.peek() === "!") {
+      this.get();
+      result = factorial(result);
+    }
     if (this.peek() === "^") {
       this.get();
-      const exponent = this.parsePower(); // Right-associative
+      const exponent = this.parseUnary();
       result = Math.pow(result, exponent);
     }
     return result;
   }
 
-  // Factor -> Unary | Number | Parentheses | Function
-  private parseFactor(): number {
-    // Unary minus
+  private parseUnary(): number {
     if (this.peek() === "-") {
       this.get();
-      return -this.parseFactor();
+      return -this.parseUnary();
     }
     if (this.peek() === "+") {
       this.get();
-      return this.parseFactor();
+      return this.parseUnary();
     }
+    return this.parsePower();
+  }
 
+  private parseFactor(): number {
     // Parentheses (Expr)
     if (this.peek() === "(") {
       this.get();
@@ -172,11 +173,12 @@ class MathParser {
     }
 
     // Number literal
-    const numMatch = this.str.slice(this.pos).match(/^(\d+(\.\d+)?([eE][+-]?\d+)?)/);
+    const numMatch = this.str.slice(this.pos).match(/^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/);
     if (numMatch) {
       this.pos += numMatch[0].length;
       return parseFloat(numMatch[0]);
     }
+    if (this.peek() === "π" || this.peek() === "e") return this.get() === "π" ? Math.PI : Math.E;
 
     throw new Error(`Invalid token at position ${this.pos}: '${this.peek()}'`);
   }

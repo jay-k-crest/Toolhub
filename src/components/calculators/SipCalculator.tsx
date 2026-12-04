@@ -91,7 +91,7 @@ export default function SipCalculator() {
                 />
               </div>
               <input
-                type="range"
+                type="range" aria-label="Lumpsum amount"
                 min="5000"
                 max="50000000"
                 step="5000"
@@ -118,7 +118,7 @@ export default function SipCalculator() {
                 />
               </div>
               <input
-                type="range"
+                type="range" aria-label="Monthly investment"
                 min="500"
                 max="1000000"
                 step="500"
@@ -147,7 +147,7 @@ export default function SipCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Expected return rate"
               min="1"
               max="30"
               step="0.5"
@@ -174,7 +174,7 @@ export default function SipCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Loan term in years"
               min="1"
               max="40"
               step="1"
@@ -202,7 +202,7 @@ export default function SipCalculator() {
                 />
               </div>
               <input
-                type="range"
+                type="range" aria-label="Step up percent"
                 min="1"
                 max="50"
                 step="1"

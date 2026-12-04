@@ -40,7 +40,7 @@ export default function BusinessLoanEmiCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Loan principal"
               min="100000"
               max="50000000"
               step="100000"
@@ -70,7 +70,7 @@ export default function BusinessLoanEmiCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Annual interest rate"
               min="5"
               max="25"
               step="0.1"
@@ -99,7 +99,7 @@ export default function BusinessLoanEmiCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Loan term in years"
               min="1"
               max="15"
               step="1"

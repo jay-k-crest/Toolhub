@@ -10,12 +10,18 @@ export interface EMICalculationResult {
   }>;
 }
 
+export function annuityFactor(monthlyRate: number, months: number): number {
+  if (!Number.isFinite(months) || !Number.isFinite(monthlyRate) || months <= 0 || monthlyRate < 0) return 0;
+  return monthlyRate === 0 ? months : -Math.expm1(-months * Math.log1p(monthlyRate)) / monthlyRate;
+}
+
 export function calculateEMI(principal: number, annualRate: number, tenureYears: number): EMICalculationResult {
   const P = principal;
   const r = annualRate / 12 / 100;
-  const n = tenureYears * 12;
+  const n = Math.round(tenureYears * 12);
+  const factor = annuityFactor(r, n);
 
-  if (P <= 0 || annualRate <= 0 || tenureYears <= 0) {
+  if (!Number.isFinite(P) || P <= 0 || !factor || n > 1200) {
     return {
       emi: 0,
       totalInterest: 0,
@@ -25,7 +31,7 @@ export function calculateEMI(principal: number, annualRate: number, tenureYears:
   }
 
   // Monthly EMI Formula
-  const emi = (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+  const emi = P / factor;
   const totalPayment = emi * n;
   const totalInterest = totalPayment - P;
 
@@ -35,7 +41,7 @@ export function calculateEMI(principal: number, annualRate: number, tenureYears:
   for (let i = 1; i <= n; i++) {
     const interestPaid = remainingPrincipal * r;
     const principalPaid = emi - interestPaid;
-    remainingPrincipal = Math.max(0, remainingPrincipal - principalPaid);
+    remainingPrincipal = i === n ? 0 : Math.max(0, remainingPrincipal - principalPaid);
 
     amortizationSchedule.push({
       month: i,

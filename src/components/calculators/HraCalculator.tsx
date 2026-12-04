@@ -60,7 +60,7 @@ export default function HraCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Basic salary"
               min="50000"
               max="5000000"
               step="10000"
@@ -89,7 +89,7 @@ export default function HraCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="HRA received"
               min="10000"
               max="2000000"
               step="5000"
@@ -118,7 +118,7 @@ export default function HraCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Rent paid"
               min="10000"
               max="2000000"
               step="5000"

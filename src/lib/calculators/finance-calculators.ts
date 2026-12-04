@@ -1,3 +1,5 @@
+import { annuityFactor } from "./emi-calculator";
+
 export interface PPFResult {
   totalInvestment: number;
   totalInterest: number;
@@ -256,7 +258,7 @@ export function calculateLoanEligibility(
   const n = tenureYears * 12;
 
   // Loan Amount = EMI * [(1 + r)^n - 1] / [r * (1 + r)^n]
-  const eligibleLoanAmount = maxEmiAllowed * (Math.pow(1 + r, n) - 1) / (r * Math.pow(1 + r, n));
+  const eligibleLoanAmount = maxEmiAllowed * annuityFactor(r, Math.round(n));
 
   return {
     maxEmiAllowed: Math.round(maxEmiAllowed),
@@ -284,10 +286,18 @@ export function calculateLoanPrepayment(
   isReduceEmi: boolean = false
 ): LoanPrepaymentResult {
   const r = interestRatePercent / 100 / 12;
-  const n = originalTenureYears * 12;
+  const n = Math.round(originalTenureYears * 12);
+  const factor = annuityFactor(r, n);
+  if (!factor || !Number.isFinite(loanAmount) || loanAmount <= 0 || n > 1200) {
+    return {
+      originalTotalPayment: 0, originalTotalInterest: 0, newTotalPayment: 0, newTotalInterest: 0,
+      interestSaved: 0, monthsSaved: 0, revisedTenureMonths: 0, revisedEmi: 0,
+    };
+  }
+  monthsPaid = Math.max(0, Math.min(n, Math.round(monthsPaid) || 0));
 
   // Calculate original EMI
-  const emi = (loanAmount * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+  const emi = loanAmount / factor;
   const originalTotalPayment = emi * n;
   const originalTotalInterest = originalTotalPayment - loanAmount;
 
@@ -305,19 +315,21 @@ export function calculateLoanPrepayment(
   }
 
   // Apply prepayment
-  balance = Math.max(0, balance - prepaymentAmount);
+  balance = monthsPaid === n ? 0 : Math.max(0, balance);
+  const appliedPrepayment = Math.min(balance, Math.max(0, prepaymentAmount || 0));
+  balance -= appliedPrepayment;
   
-  let newTotalPayment = accumulatedPaid + prepaymentAmount;
+  let newTotalPayment = accumulatedPaid + appliedPrepayment;
   let newTotalInterest = accumulatedInterest;
-  let revisedEmi = emi;
+  let revisedEmi = balance > 0 ? emi : 0;
   let revisedTenureMonths = monthsPaid;
-  let monthsSaved = 0;
+  let monthsSaved = balance === 0 ? n - monthsPaid : 0;
 
   if (balance > 0) {
     if (isReduceEmi) {
       // Recalculate EMI for remaining tenure
       const remainingMonths = n - monthsPaid;
-      revisedEmi = (balance * r * Math.pow(1 + r, remainingMonths)) / (Math.pow(1 + r, remainingMonths) - 1);
+      revisedEmi = balance / annuityFactor(r, remainingMonths);
       
       const newFuturePayment = revisedEmi * remainingMonths;
       newTotalPayment += newFuturePayment;
@@ -326,12 +338,12 @@ export function calculateLoanPrepayment(
     } else {
       // Keep EMI same, reduce tenure
       let m = monthsPaid;
-      while (balance > 0) {
+      while (balance > 0 && m < n) {
         m++;
         const interestComponent = balance * r;
         newTotalInterest += interestComponent;
         
-        if (balance + interestComponent <= emi) {
+        if (balance + interestComponent <= emi || m === n) {
           newTotalPayment += balance + interestComponent;
           balance = 0;
         } else {
@@ -392,8 +404,8 @@ export function calculateCreditCardPayoff(
     // Total balance before payment
     const balanceBeforePayment = currentBalance + interest + monthlySpending;
     
-    let payment = Math.min(monthlyPayment, balanceBeforePayment);
-    if (payment < interest + monthlySpending && balanceBeforePayment > 0) {
+    const payment = Math.min(monthlyPayment, balanceBeforePayment);
+    if (payment <= interest + monthlySpending && balanceBeforePayment > 0) {
       // Balance is growing, cannot payoff with this payment
       return {
         monthsToPayoff: -1, // Indicates infinite payoff time
@@ -415,7 +427,7 @@ export function calculateCreditCardPayoff(
   }
 
   return {
-    monthsToPayoff: month,
+    monthsToPayoff: currentBalance > 0 ? -1 : month,
     totalInterest: Math.round(totalInterest),
     totalPayment: Math.round(totalPayment),
     schedule: schedule.slice(0, 12), // return first year monthly view
@@ -449,7 +461,8 @@ export function calculateRentVsBuy(
   const loanAmount = Math.max(0, propertyValue - downPayment);
   const r = loanInterestRatePercent / 100 / 12;
   const n = loanTenureYears * 12;
-  const monthlyEmi = loanAmount > 0 ? (loanAmount * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1) : 0;
+  const factor = annuityFactor(r, n);
+  const monthlyEmi = loanAmount > 0 && factor ? loanAmount / factor : 0;
 
   let totalBuyCost = downPayment + monthlyEmi * n; // Simple buy cost (ignoring registry/tax/maintenance for clear comparisons)
   let currentPropertyValue = propertyValue;
@@ -587,6 +600,7 @@ export interface IncomeTaxResult {
   slabs: Array<{ slab: string; rate: number; tax: number }>;
   baseTax: number;
   rebate87A: number;
+  marginalRelief?: number;
   taxAfterRebate: number;
   cess: number;
   totalTax: number;
@@ -654,7 +668,8 @@ export function calculateIncomeTax(
       rebate87A = tax;
     }
 
-    const taxAfterRebate = Math.max(0, tax - rebate87A);
+    const marginalRelief = Math.max(0, tax - rebate87A - Math.max(0, taxableIncome - 1200000));
+    const taxAfterRebate = Math.max(0, tax - rebate87A - marginalRelief);
     const cess = taxAfterRebate * 0.04;
     const totalTax = taxAfterRebate + cess;
 
@@ -667,6 +682,7 @@ export function calculateIncomeTax(
       slabs,
       baseTax: Math.round(tax),
       rebate87A: Math.round(rebate87A),
+      marginalRelief: Math.round(marginalRelief),
       taxAfterRebate: Math.round(taxAfterRebate),
       cess: Math.round(cess),
       totalTax: Math.round(totalTax),

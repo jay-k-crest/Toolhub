@@ -67,14 +67,14 @@ export default function NetWorthCalculator() {
           <form onSubmit={handleAddAsset} className="grid grid-cols-5 gap-2">
             <input
               type="text"
-              placeholder="Asset description"
+              aria-label="Asset description" placeholder="Asset description"
               value={newAssetName}
               onChange={(e) => setNewAssetName(e.target.value)}
               className="col-span-3 rounded-md border border-input bg-card px-2 py-1 text-xs text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             />
             <input
               type="number"
-              placeholder="Value"
+              aria-label="Amount" placeholder="Value"
               value={newAssetVal}
               onChange={(e) => setNewAssetVal(e.target.value)}
               className="col-span-2 rounded-md border border-input bg-card px-2 py-1 text-right text-xs font-semibold text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
@@ -109,14 +109,14 @@ export default function NetWorthCalculator() {
           <form onSubmit={handleAddLiability} className="grid grid-cols-5 gap-2">
             <input
               type="text"
-              placeholder="Liability description"
+              aria-label="Liability description" placeholder="Liability description"
               value={newLiabilityName}
               onChange={(e) => setNewLiabilityName(e.target.value)}
               className="col-span-3 rounded-md border border-input bg-card px-2 py-1 text-xs text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             />
             <input
               type="number"
-              placeholder="Value"
+              aria-label="Amount" placeholder="Value"
               value={newLiabilityVal}
               onChange={(e) => setNewLiabilityVal(e.target.value)}
               className="col-span-2 rounded-md border border-input bg-card px-2 py-1 text-right text-xs font-semibold text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"

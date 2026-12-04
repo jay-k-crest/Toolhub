@@ -55,7 +55,7 @@ export default function InflationCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Amount"
               min="1000"
               max="10000000"
               step="5000"
@@ -83,7 +83,7 @@ export default function InflationCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Inflation rate"
               min="0.5"
               max="25"
               step="0.1"
@@ -110,7 +110,7 @@ export default function InflationCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Term in years"
               min="1"
               max="40"
               step="1"

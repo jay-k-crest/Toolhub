@@ -82,7 +82,7 @@ export default function RetirementCorpusCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Expenses"
               min="5000"
               max="500000"
               step="5000"

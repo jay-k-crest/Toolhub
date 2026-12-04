@@ -66,7 +66,7 @@ export default function GpaCalculator() {
             {/* Course Name */}
             <input
               type="text"
-              placeholder="Course name"
+              aria-label="Course name" placeholder="Course name"
               value={course.name}
               onChange={(e) => updateCourse(course.id, "name", e.target.value)}
               className="w-full sm:flex-1 rounded-md border border-input bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-ring"
@@ -75,7 +75,7 @@ export default function GpaCalculator() {
             <div className="flex gap-3 w-full sm:w-auto">
               {/* Grade */}
               <select
-                value={course.grade}
+                aria-label="Course grade" value={course.grade}
                 onChange={(e) => updateCourse(course.id, "grade", e.target.value)}
                 className="w-24 rounded-md border border-input bg-card px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               >
@@ -91,7 +91,7 @@ export default function GpaCalculator() {
                 type="number"
                 min="1"
                 max="10"
-                value={course.credits}
+                aria-label="Course credits" value={course.credits}
                 onChange={(e) => updateCourse(course.id, "credits", Math.max(1, Number(e.target.value)))}
                 className="w-20 rounded-md border border-input bg-card px-3 py-2 text-sm text-foreground text-center focus:outline-none focus:ring-2 focus:ring-ring"
               />

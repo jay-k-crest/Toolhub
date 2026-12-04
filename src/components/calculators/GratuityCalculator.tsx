@@ -56,7 +56,7 @@ export default function GratuityCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Salary"
               min="5000"
               max="1000000"
               step="5000"
@@ -85,7 +85,7 @@ export default function GratuityCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Term in years"
               min="1"
               max="50"
               step="1"

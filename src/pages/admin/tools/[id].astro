@@ -1,6 +1,6 @@
 ---
 import AdminLayout from "../../../layouts/AdminLayout.astro";
-import { getToolBySlug, clearCache } from "../../../lib/data";
+import { getTools, clearCache } from "../../../lib/data";
 import { db } from "../../../lib/db";
 import { tools } from "../../../lib/schema";
 import { eq } from "drizzle-orm";
@@ -12,7 +12,7 @@ if (!id) {
   return Astro.redirect("/admin/tools/");
 }
 
-const tool = await getToolBySlug(id);
+const tool = (await getTools()).find((item) => item.slug === id);
 if (!tool) {
   return Astro.redirect("/admin/tools/");
 }

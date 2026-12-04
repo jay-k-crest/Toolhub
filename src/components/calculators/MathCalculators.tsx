@@ -117,7 +117,7 @@ export default function MathCalculators({ slug }: MathProps) {
         {mathTools.map((t) => (
           <a
             key={t.slug}
-            href={`/math/${t.slug}/`}
+            href={t.slug === "jwt-secret-generator" ? "/developer-ai/jwt-secret-generator/" : `/math/${t.slug}/`}
             className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${
               activeSlug === t.slug
                 ? "bg-primary text-primary-foreground shadow-sm"
@@ -384,7 +384,7 @@ export default function MathCalculators({ slug }: MathProps) {
                 <label htmlFor="pass-len" className="text-sm font-medium text-foreground">Password Length ({passLen})</label>
                 <input
                   id="pass-len"
-                  type="range"
+                  type="range" aria-label="Password length"
                   min="6"
                   max="32"
                   value={passLen}
@@ -684,7 +684,7 @@ export default function MathCalculators({ slug }: MathProps) {
                     <span>Paragraphs:</span>
                     <span className="font-semibold tabular-nums">{textAnalysis.paragraphs}</span>
                   </div>
-                  <div className="flex justify-between border-t border-border/50 pt-2 font-bold text-accent">
+                  <div className="flex justify-between border-t border-border/50 pt-2 font-bold text-primary">
                     <span>Reading Time (~225 WPM):</span>
                     <span className="tabular-nums">{textAnalysis.readingTimeMinutes} mins</span>
                   </div>

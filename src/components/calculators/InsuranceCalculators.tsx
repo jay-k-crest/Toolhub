@@ -233,7 +233,7 @@ export default function InsuranceCalculators({ slug }: InsuranceProps) {
                 </div>
                 <input
                   id="car-age-range"
-                  type="range"
+                  type="range" aria-label="Car age"
                   min="0.1"
                   max="10"
                   step="0.5"

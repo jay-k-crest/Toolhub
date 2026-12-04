@@ -1,3 +1,5 @@
+import MarkdownIt from "markdown-it";
+
 /**
  * Developer & Utility Tools Engine
  * JSON Formatter, Base64 Converter, Hash Generator, URL Encoder/Decoder, Markdown Converter, Color Converter
@@ -320,14 +322,18 @@ export function parseAndConvertUrl(input: string): ParsedUrlDetails {
   const params: Array<{ key: string; value: string }> = [];
 
   try {
-    const urlObj = new URL(trimmed.includes("://") ? trimmed : `https://${trimmed}`);
-    protocol = urlObj.protocol;
-    host = urlObj.host;
-    pathname = urlObj.pathname;
-    hash = urlObj.hash;
-    urlObj.searchParams.forEach((value, key) => {
-      params.push({ key, value });
-    });
+    if (/^\??[^/?#=\s]+=/.test(trimmed)) {
+      const [query, fragment] = trimmed.split(/#(.*)/s);
+      new URLSearchParams(query).forEach((value, key) => params.push({ key, value }));
+      hash = fragment === undefined ? "" : "#" + fragment;
+    } else {
+      const urlObj = new URL(trimmed.includes("://") ? trimmed : `https://${trimmed}`);
+      protocol = urlObj.protocol;
+      host = urlObj.host;
+      pathname = urlObj.pathname;
+      hash = urlObj.hash;
+      urlObj.searchParams.forEach((value, key) => params.push({ key, value }));
+    }
   } catch {
     // If not a full URL, parse query params if present
     if (trimmed.includes("?")) {
@@ -349,50 +355,20 @@ export function parseAndConvertUrl(input: string): ParsedUrlDetails {
 // ==========================================
 // 5. MARKDOWN TO HTML CONVERTER
 // ==========================================
-export function markdownToHtml(md: string): string {
-  if (!md) return "";
+const markdown = new MarkdownIt({ html: false }).disable("image");
+const defaultValidateLink = markdown.validateLink.bind(markdown);
+markdown.validateLink = (url) => {
+  const scheme = /^[a-z][a-z0-9+.-]*:/i.exec(url.trim())?.[0];
+  return (!scheme || /^(https?|mailto):$/i.test(scheme)) && defaultValidateLink(url);
+};
 
-  let html = md
-    // Escape HTML tags
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-
-  // Code blocks ```lang ... ```
-  html = html.replace(/```([a-z0-9_-]*)\n([\s\S]*?)```/gim, (_, lang, code) => {
-    return `<pre class="bg-secondary/60 p-4 rounded-lg overflow-x-auto text-xs font-mono my-4 border border-border"><code>${code.trim()}</code></pre>`;
-  });
-
-  // Inline code `code`
-  html = html.replace(/`([^`]+)`/g, '<code class="bg-secondary px-1.5 py-0.5 rounded text-xs font-mono text-primary">$1</code>');
-
-  // Headers
-  html = html.replace(/^### (.*$)/gim, '<h3 class="text-lg font-bold mt-4 mb-2">$1</h3>');
-  html = html.replace(/^## (.*$)/gim, '<h2 class="text-xl font-bold mt-6 mb-3 pb-1 border-b border-border">$1</h2>');
-  html = html.replace(/^# (.*$)/gim, '<h1 class="text-2xl font-black mt-8 mb-4">$1</h1>');
-
-  // Blockquotes
-  html = html.replace(/^\> (.*$)/gim, '<blockquote class="border-l-4 border-primary pl-4 py-1 my-2 text-muted italic">$1</blockquote>');
-
-  // Bold and Italic
-  html = html.replace(/\*\*\*(.*?)\*\*\*/g, '<strong><em>$1</em></strong>');
-  html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-  html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
-  html = html.replace(/~~(.*?)~~/g, '<del>$1</del>');
-
-  // Links [text](url)
-  html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline font-medium">$1</a>');
-
-  // Unordered list items
-  html = html.replace(/^\s*[-*+]\s+(.*$)/gim, '<li class="ml-4 list-disc">$1</li>');
-
-  // Ordered list items
-  html = html.replace(/^\s*\d+\.\s+(.*$)/gim, '<li class="ml-4 list-decimal">$1</li>');
-
-  // Paragraphs
-  html = html.replace(/\n\n+/g, '</p><p class="my-3 leading-relaxed">');
-
-  return `<div class="prose-content"><p class="my-3 leading-relaxed">${html}</p></div>`;
+export function markdownToHtml(md: string, preview = false): string {
+  if (!preview) return markdown.render(md);
+  const tokens = markdown.parse(md, {});
+  for (const token of tokens) {
+    if (/^h[1-5]$/.test(token.tag)) token.tag = "h" + (Number(token.tag[1]) + 1);
+  }
+  return markdown.renderer.render(tokens, markdown.options, {});
 }
 
 // ==========================================

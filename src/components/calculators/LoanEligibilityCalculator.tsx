@@ -44,7 +44,7 @@ export default function LoanEligibilityCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Monthly income"
               min="10000"
               max="500000"
               step="5000"
@@ -73,7 +73,7 @@ export default function LoanEligibilityCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Existing emi"
               min="0"
               max="200000"
               step="1000"
@@ -120,7 +120,7 @@ export default function LoanEligibilityCalculator() {
               </label>
             </div>
             <input
-              type="range"
+              type="range" aria-label="Foir percent"
               min="30"
               max="70"
               step="5"

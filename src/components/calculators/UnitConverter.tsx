@@ -82,7 +82,7 @@ export default function UnitConverter() {
               type="number"
               value={inputValue}
               onChange={(e) => setInputValue(Number(e.target.value))}
-              placeholder="Enter value"
+              aria-label="Value to convert" placeholder="Enter value"
               className="w-full rounded-lg border border-input bg-secondary/20 px-3.5 py-2.5 text-base font-bold font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
@@ -120,7 +120,7 @@ export default function UnitConverter() {
                 {result.toLocaleString(undefined, { maximumFractionDigits: 7 })}
               </span>
               <button
-                onClick={copyResult}
+                onClick={copyResult} aria-label="Copy conversion result"
                 className="shrink-0 p-1 rounded hover:bg-primary/10 transition-colors cursor-pointer text-muted hover:text-primary"
               >
                 {copied ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
@@ -137,7 +137,7 @@ export default function UnitConverter() {
             </span>
             <div className="text-sm font-semibold text-foreground">
               <span className="font-mono text-primary font-bold">{inputValue}</span> {fromLabel.split(" (")[0]} ={" "}
-              <span className="font-mono text-emerald-600 font-extrabold">
+              <span className="font-mono text-primary font-extrabold">
                 {result.toLocaleString(undefined, { maximumFractionDigits: 7 })}
               </span>{" "}
               {toLabel.split(" (")[0]}

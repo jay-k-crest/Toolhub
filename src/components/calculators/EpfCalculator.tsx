@@ -54,7 +54,7 @@ export default function EpfCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Monthly basic"
               min="5000"
               max="250000"
               step="1000"

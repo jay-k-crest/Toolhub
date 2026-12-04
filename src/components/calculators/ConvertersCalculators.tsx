@@ -54,16 +54,25 @@ export default function ConvertersCalculators({ slug }: ConvertersProps) {
   };
 
   // Timezone states
-  const [dateTimeStr, setDateTimeStr] = useState(new Date().toISOString().slice(0, 16));
+  const [dateTimeStr, setDateTimeStr] = useState("");
   const [fromZone, setFromZone] = useState("UTC");
   const [toZone, setToZone] = useState("Asia/Kolkata");
 
   // Date Diff states
-  const [date1, setDate1] = useState(new Date().toISOString().split("T")[0]);
-  const [date2, setDate2] = useState(new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]);
+  const [date1, setDate1] = useState("");
+  const [date2, setDate2] = useState("");
 
   // Age in Days/Weeks states
   const [birthDate, setBirthDate] = useState("1998-05-15");
+  const [today, setToday] = useState<Date | null>(null);
+  useEffect(() => {
+    const now = new Date();
+    const date = now.toISOString();
+    setDateTimeStr(date.slice(0, 16));
+    setDate1(date.slice(0, 10));
+    setDate2(new Date(now.getTime() + 14 * 86_400_000).toISOString().slice(0, 10));
+    setToday(now);
+  }, []);
 
   // Number to Words states
   const [numberInput, setNumberInput] = useState(1250000);
@@ -88,8 +97,8 @@ export default function ConvertersCalculators({ slug }: ConvertersProps) {
 
   // Calculations
   const tzResult = convertTimeZone(dateTimeStr, fromZone, toZone);
-  const dateDiffResult = calculateDateDifference(new Date(date1), new Date(date2));
-  const ageDaysResult = calculateDateDifference(new Date(birthDate), new Date());
+  const dateDiffResult = calculateDateDifference(date1, date2);
+  const ageDaysResult = calculateDateDifference(birthDate, today ?? birthDate);
   const wordsResult = numberToWords(numberInput, isIndianSystem);
   const romanResult = integerToRoman(romanInt);
   const parsedRomanResult = romanToInteger(romanStr);
@@ -394,6 +403,7 @@ export default function ConvertersCalculators({ slug }: ConvertersProps) {
                 <div className="flex items-center gap-3">
                   <input
                     type="color"
+                    aria-label="Choose a color"
                     value={colorResult ? colorResult.hex : "#1E4FD8"}
                     onChange={(e) => setHexColor(e.target.value)}
                     className="h-10 w-14 rounded-lg border border-input cursor-pointer bg-card p-0.5"
@@ -401,7 +411,7 @@ export default function ConvertersCalculators({ slug }: ConvertersProps) {
                   <input
                     id="hex-color-inp"
                     type="text"
-                    value={hexColor}
+                    aria-label="Hex color" value={hexColor}
                     onChange={(e) => setHexColor(e.target.value)}
                     placeholder="#1E4FD8"
                     className="w-full rounded-lg border border-input bg-card px-3 py-2 text-sm font-mono font-bold text-foreground focus:outline-none uppercase"
@@ -510,7 +520,7 @@ export default function ConvertersCalculators({ slug }: ConvertersProps) {
               <div className="space-y-3">
                 <span className="text-xs text-muted block uppercase tracking-wider">Converted Size</span>
                 <div className="bg-card border border-border p-4 rounded-lg text-2xl font-mono font-black text-primary select-all">
-                  {dataResult.toLocaleString(undefined, { maximumFractionDigits: 6 })} {dataTo.toUpperCase()}
+                  {dataResult.toLocaleString("en-US", { maximumFractionDigits: 6 })} {dataTo.toUpperCase()}
                 </div>
               </div>
             )}
@@ -520,7 +530,7 @@ export default function ConvertersCalculators({ slug }: ConvertersProps) {
               <div className="space-y-3">
                 <span className="text-xs text-muted block uppercase tracking-wider">Converted Velocity</span>
                 <div className="bg-card border border-border p-4 rounded-lg text-2xl font-mono font-black text-primary select-all">
-                  {speedResult.toLocaleString(undefined, { maximumFractionDigits: 4 })} {speedTo.toUpperCase()}
+                  {speedResult.toLocaleString("en-US", { maximumFractionDigits: 4 })} {speedTo.toUpperCase()}
                 </div>
               </div>
             )}

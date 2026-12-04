@@ -58,7 +58,7 @@ export default function GstCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Amount"
               min="100"
               max="500000"
               step="100"
@@ -92,7 +92,7 @@ export default function GstCalculator() {
               <div className="flex items-center gap-1 border border-border rounded-md bg-card px-2 py-0.5 w-28">
                 <input
                   type="number"
-                  placeholder="Custom"
+                  aria-label="Custom GST rate" placeholder="Custom"
                   value={gstRate}
                   onChange={(e) => setGstRate(Math.max(0.1, Math.min(100, Number(e.target.value))))}
                   className="w-full bg-transparent border-none text-right text-xs focus:ring-0 focus:outline-none font-bold text-foreground"

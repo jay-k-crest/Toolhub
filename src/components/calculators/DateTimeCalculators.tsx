@@ -28,6 +28,8 @@ export default function DateTimeCalculators({ slug }: DateTimeProps) {
   // Timezone Meeting states
   const [meetingDate, setMeetingDate] = useState(new Date().toISOString().split("T")[0]);
   const [selectedZones, setSelectedZones] = useState(["UTC", "Asia/Kolkata", "America/New_York"]);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   // Interval hook for countdown
   useEffect(() => {
@@ -38,7 +40,7 @@ export default function DateTimeCalculators({ slug }: DateTimeProps) {
       const now = new Date().getTime();
       const diff = target - now;
 
-      if (diff <= 0) {
+      if (!Number.isFinite(diff) || diff <= 0) {
         setCountdownResult({ days: 0, hours: 0, mins: 0, secs: 0 });
         return;
       }
@@ -59,10 +61,10 @@ export default function DateTimeCalculators({ slug }: DateTimeProps) {
     .split(/[\s,]+/)
     .map(h => h.trim())
     .filter(h => h.length > 0);
-  const workingDaysResult = calculateWorkingDays(new Date(workStart), new Date(workEnd), excludeWeekends, parsedHolidays);
+  const workingDaysResult = calculateWorkingDays(workStart, workEnd, excludeWeekends, parsedHolidays);
 
   // Timezone Planner calculations
-  const meetingSlots = planMeetingOverlap(new Date(meetingDate), selectedZones);
+  const meetingSlots = mounted && activeSlug === "timezone-meeting-planner" ? planMeetingOverlap(meetingDate, selectedZones) : [];
 
   const dateTimeTools = [
     { slug: "countdown-timer", label: "Countdown Timer" },
@@ -259,7 +261,7 @@ export default function DateTimeCalculators({ slug }: DateTimeProps) {
                 <span className="text-xs text-muted block uppercase tracking-wider mb-2">Overlapping Work Hours</span>
                 <div className="max-h-60 overflow-y-auto pr-1 space-y-1.5 text-xs text-foreground">
                   {meetingSlots.map((slot) => (
-                    <div key={slot.hour24} className="border border-border/50 rounded-lg p-2 bg-card flex justify-between items-center">
+                    <div key={slot.label} className="border border-border/50 rounded-lg p-2 bg-card flex justify-between items-center">
                       <span className="font-bold w-16 text-muted">{slot.label}</span>
                       <div className="flex-1 grid grid-cols-3 gap-1">
                         {slot.zones.map((z, idx) => (

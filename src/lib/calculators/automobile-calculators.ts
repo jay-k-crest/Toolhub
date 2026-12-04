@@ -1,3 +1,5 @@
+import { annuityFactor } from "./emi-calculator";
+
 /**
  * Automobile & Travel Calculators Logic
  */
@@ -18,19 +20,20 @@ export function calculateCarLoanEMI(
 ): CarLoanResult {
   const loanAmount = Math.max(0, onRoadPrice - downPayment);
   const r = interestRateAnnual / 12 / 100;
-  const n = tenureYears * 12;
+  const n = Math.round(tenureYears * 12);
+  const factor = annuityFactor(r, n);
 
-  if (loanAmount <= 0 || r <= 0 || n <= 0) {
+  if (!Number.isFinite(loanAmount) || loanAmount <= 0 || !factor) {
     return { monthlyEMI: 0, totalInterest: 0, totalPayment: 0, loanAmount };
   }
 
   // EMI = P * r * (1+r)^n / ((1+r)^n - 1)
-  const monthlyEMI = Math.round((loanAmount * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1));
+  const monthlyEMI = loanAmount / factor;
   const totalPayment = monthlyEMI * n;
   const totalInterest = totalPayment - loanAmount;
 
   return {
-    monthlyEMI,
+    monthlyEMI: Math.round(monthlyEMI),
     totalInterest: Math.round(totalInterest),
     totalPayment: Math.round(totalPayment),
     loanAmount,

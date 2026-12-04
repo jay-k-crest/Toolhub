@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { db } from "../../../lib/db";
 import { toolExecutions } from "../../../lib/schema";
 import crypto from "crypto";
+import { getToolBySlug } from "../../../lib/data";
 
 export const prerender = false;
 
@@ -11,7 +12,7 @@ export const POST: APIRoute = async (context) => {
     const body = await request.json();
     const { toolSlug } = body;
 
-    if (!toolSlug) {
+    if (typeof toolSlug !== "string" || toolSlug.length > 128 || !await getToolBySlug(toolSlug)) {
       return new Response(
         JSON.stringify({ error: "Missing required fields" }),
         { status: 400, headers: { "Content-Type": "application/json" } }
@@ -19,7 +20,7 @@ export const POST: APIRoute = async (context) => {
     }
 
     // Generate stable visitor ID by hashing client IP + User-Agent (GDPR/privacy-safe)
-    const clientIp = request.headers.get("x-forwarded-for") || clientAddress || "127.0.0.1";
+    const clientIp = clientAddress || "unknown";
     const userAgent = request.headers.get("user-agent") || "";
     const visitorId = crypto
       .createHash("sha256")
@@ -31,9 +32,6 @@ export const POST: APIRoute = async (context) => {
         toolSlug,
         visitorId,
       });
-      console.log(`Tool run logged: ${toolSlug} (Visitor: ${visitorId.substring(0, 8)})`);
-    } else {
-      console.log("Database not configured. Logged tool run:", { toolSlug, visitorId });
     }
 
     return new Response(

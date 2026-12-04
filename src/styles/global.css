@@ -8,6 +8,19 @@
 @import "@fontsource/manrope/700.css";
 @import "@fontsource/manrope/800.css";
 
+.markdown-preview :where(h2, h3, h4, h5, h6) {
+  margin-block: 0.8em 0.4em;
+  font-weight: 700;
+}
+
+.markdown-preview :where(h2, h3) { font-size: 1.25em; }
+.markdown-preview :where(p, ul, ol, blockquote, pre) { margin-block: 0.65em; }
+.markdown-preview :where(ul, ol) { padding-inline-start: 1.5em; }
+.markdown-preview ul { list-style: disc; }
+.markdown-preview ol { list-style: decimal; }
+.markdown-preview pre { overflow-x: auto; padding: 0.75rem; background: var(--secondary); }
+.markdown-preview a { color: var(--primary); text-decoration: underline; }
+
 @theme {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -50,7 +63,7 @@
   --secondary-foreground: #1F2937;
   --muted: #6B7280;
   --muted-foreground: #6B7280;
-  --accent: #10B981;
+  --accent: #087653;
   --accent-foreground: #FFFFFF;
   --destructive: #DC2626;
   --destructive-foreground: #FFFFFF;
@@ -68,13 +81,13 @@
   --popover: #111827;
   --popover-foreground: #E7EAEE;
   --primary: #3B82F6;
-  --primary-foreground: #FFFFFF;
+  --primary-foreground: #071321;
   --secondary: #1F2937;
   --secondary-foreground: #E7EAEE;
   --muted: #9CA3AF;
   --muted-foreground: #9CA3AF;
-  --accent: #10B981;
-  --accent-foreground: #FFFFFF;
+  --accent: #58D8A3;
+  --accent-foreground: #071321;
   --destructive: #EF4444;
   --destructive-foreground: #FFFFFF;
   --border: #1F2937;

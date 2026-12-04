@@ -285,11 +285,19 @@ export interface TextStats {
 }
 
 export function analyzeText(text: string): TextStats {
-  const charactersWithSpaces = text.length;
-  const charactersNoSpaces = text.replace(/\s/g, "").length;
+  const segments = typeof Intl.Segmenter === "function"
+    ? new Intl.Segmenter("en", { granularity: "grapheme" }).segment(text)
+    : text;
+  let charactersWithSpaces = 0;
+  let charactersNoSpaces = 0;
+  for (const part of segments) {
+    const segment = typeof part === "string" ? part : part.segment;
+    charactersWithSpaces++;
+    if (!/^\s+$/u.test(segment)) charactersNoSpaces++;
+  }
 
   const trimmed = text.trim();
-  const words = trimmed === "" ? 0 : trimmed.split(/\s+/).length;
+  const words = countWords(text);
 
   // Sentences split by ., !, ?
   const sentences = trimmed === "" ? 0 : trimmed.split(/[.!?]+/).filter(s => s.trim().length > 0).length;
@@ -308,6 +316,15 @@ export function analyzeText(text: string): TextStats {
     paragraphs,
     readingTimeMinutes,
   };
+}
+
+export function countWords(text: string): number {
+  if (typeof Intl.Segmenter !== "function") return text.trim().match(/\S+/g)?.length ?? 0;
+  let count = 0;
+  for (const part of new Intl.Segmenter("en", { granularity: "word" }).segment(text)) {
+    if (part.isWordLike) count++;
+  }
+  return count;
 }
 
 // 9. JWT Secret Generator

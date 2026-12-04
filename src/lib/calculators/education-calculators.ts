@@ -1,3 +1,5 @@
+import { addMonths } from "date-fns";
+
 /**
  * Education & Career Calculators Logic
  */
@@ -59,22 +61,25 @@ export function calculateAttendance(
   total: number,
   targetPercentage: number = 75
 ): AttendanceResult {
-  if (total <= 0) {
+  if (total <= 0 || attended < 0 || attended > total || targetPercentage <= 0 || targetPercentage > 100) {
     return { currentPercentage: 0, status: "Enter valid total classes", classesToAttend: 0, classesToSkip: 0 };
   }
 
   const currentPercentage = parseFloat(((attended / total) * 100).toFixed(2));
+  if (targetPercentage === 100 && attended < total) {
+    return { currentPercentage, status: "100% is unreachable after a missed class.", classesToAttend: 0, classesToSkip: 0 };
+  }
 
   let classesToAttend = 0;
   let classesToSkip = 0;
 
-  if (currentPercentage < targetPercentage) {
+  const onTrack = 100 * attended >= targetPercentage * total;
+  if (!onTrack) {
     // How many more classes to attend consecutively to reach target%?
     // (attended + x) / (total + x) >= target / 100
     // attended + x >= (target/100) * total + (target/100) * x
     // x * (1 - target/100) >= (target/100) * total - attended
     // x >= (target * total - 100 * attended) / (100 - target)
-    const factor = targetPercentage / 100;
     classesToAttend = Math.ceil((targetPercentage * total - 100 * attended) / (100 - targetPercentage));
     classesToAttend = Math.max(0, classesToAttend);
   } else {
@@ -86,7 +91,7 @@ export function calculateAttendance(
     classesToSkip = Math.max(0, classesToSkip);
   }
 
-  const status = currentPercentage >= targetPercentage 
+  const status = onTrack
     ? `On track! You can skip ${classesToSkip} more class(es).`
     : `Behind! You need to attend ${classesToAttend} class(es) consecutively to reach ${targetPercentage}%.`;
 
@@ -114,7 +119,7 @@ export function calculateNoticePeriod(startDate: Date, durationValue: number, du
   } else if (durationUnit === "weeks") {
     resultDate.setDate(resultDate.getDate() + durationValue * 7);
   } else if (durationUnit === "months") {
-    resultDate.setMonth(resultDate.getMonth() + durationValue);
+    return addMonths(resultDate, durationValue);
   }
   return resultDate;
 }

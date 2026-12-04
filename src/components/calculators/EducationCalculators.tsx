@@ -56,7 +56,7 @@ export default function EducationCalculators({ slug }: EducationProps) {
   const requiredFinalScore = calculateRequiredFinal(currentGrade, totalWeight, targetGrade, finalWeight);
   const attendanceResult = calculateAttendance(attendedClasses, totalClasses, targetAttendance);
   const salaryHikeResult = calculateSalaryHike(oldSalary, newSalary);
-  const noticeEndDate = calculateNoticePeriod(new Date(noticeStartDate), noticeValue, noticeUnit);
+  const noticeEndDate = calculateNoticePeriod(new Date(noticeStartDate + "T00:00:00"), noticeValue, noticeUnit);
 
   const educationTools = [
     { slug: "cgpa-to-percentage-converter", label: "CGPA to Percentage" },
@@ -157,21 +157,21 @@ export default function EducationCalculators({ slug }: EducationProps) {
                 <span className="text-xs font-bold text-muted uppercase block">Add Grade Item</span>
                 <div className="grid grid-cols-3 gap-2">
                   <input
-                    placeholder="Name (e.g. Quiz)"
+                    aria-label="Grade item name" placeholder="Name (e.g. Quiz)"
                     type="text"
                     value={newItemName}
                     onChange={(e) => setNewItemName(e.target.value)}
                     className="rounded-md border border-input bg-secondary/35 px-2 py-1 text-xs text-foreground focus:outline-none"
                   />
                   <input
-                    placeholder="Score (%)"
+                    aria-label="Grade item score percentage" placeholder="Score (%)"
                     type="number"
                     value={newItemScore}
                     onChange={(e) => setNewItemScore(Number(e.target.value))}
                     className="rounded-md border border-input bg-secondary/35 px-2 py-1 text-xs text-foreground focus:outline-none"
                   />
                   <input
-                    placeholder="Weight (%)"
+                    aria-label="Grade item weight percentage" placeholder="Weight (%)"
                     type="number"
                     value={newItemWeight}
                     onChange={(e) => setNewItemWeight(Number(e.target.value))}
@@ -396,7 +396,7 @@ export default function EducationCalculators({ slug }: EducationProps) {
                 </div>
                 <div className="border-t border-border pt-4 text-sm text-foreground flex justify-between">
                   <span>Absolute Hike Amount:</span>
-                  <span className="font-bold tabular-nums">+{salaryHikeResult.diff.toLocaleString()}</span>
+                  <span className="font-bold tabular-nums">+{salaryHikeResult.diff.toLocaleString("en-IN")}</span>
                 </div>
               </div>
             )}

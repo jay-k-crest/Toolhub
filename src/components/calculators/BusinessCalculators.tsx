@@ -34,6 +34,8 @@ export default function BusinessCalculators({ slug }: BusinessProps) {
   const [costVal, setCostVal] = useState(100);
   const [marginInput, setMarginInput] = useState<number>(30);
   const [priceInput, setPriceInput] = useState<number | null>(null);
+  const isMarkup = activeSlug === "markup-calculator";
+  const showMarginTool = isMarkup || activeSlug === "profit-margin-calculator";
   const [calcMode, setCalcMode] = useState<"margin" | "price">("margin");
 
   // ROI states
@@ -68,8 +70,8 @@ export default function BusinessCalculators({ slug }: BusinessProps) {
   const marginResult = calculateMarginAndMarkup(
     costVal,
     calcMode === "price" ? priceInput : null,
-    calcMode === "margin" ? marginInput : null,
-    null
+    calcMode === "margin" && !isMarkup ? marginInput : null,
+    calcMode === "margin" && isMarkup ? marginInput : null
   );
 
   const roiResult = calculateROI(initialInv, finalVal, roiYears);
@@ -164,7 +166,8 @@ export default function BusinessCalculators({ slug }: BusinessProps) {
     { slug: "freelance-rate-calculator", label: "Freelance Rate" },
     { slug: "invoice-generator", label: "Invoice Builder" },
     { slug: "break-even-calculator", label: "Break-even Point" },
-    { slug: "profit-margin-calculator", label: "Profit Margin/Markup" },
+    { slug: "profit-margin-calculator", label: "Profit Margin" },
+    { slug: "markup-calculator", label: "Markup" },
     { slug: "roi-calculator", label: "ROI Calculator" },
     { slug: "cagr-calculator", label: "CAGR Growth" },
   ];
@@ -290,7 +293,7 @@ export default function BusinessCalculators({ slug }: BusinessProps) {
           )}
 
           {/* 3. Margin & Markup */}
-          {activeSlug === "profit-margin-calculator" && (
+          {showMarginTool && (
             <div className="space-y-4">
               <div className="space-y-1.5">
                 <label htmlFor="item-cost-inp" className="text-sm font-medium text-foreground">Cost of Item (₹)</label>
@@ -311,7 +314,7 @@ export default function BusinessCalculators({ slug }: BusinessProps) {
                       calcMode === "margin" ? "bg-primary text-primary-foreground" : "bg-card border-input text-muted"
                     }`}
                   >
-                    Target Margin %
+                    {isMarkup ? "Target Markup %" : "Target Margin %"}
                   </button>
                   <button
                     onClick={() => setCalcMode("price")}
@@ -325,7 +328,7 @@ export default function BusinessCalculators({ slug }: BusinessProps) {
               </div>
               {calcMode === "margin" ? (
                 <div className="space-y-1.5">
-                  <label htmlFor="target-margin" className="text-sm font-medium text-foreground">Target Gross Margin (%)</label>
+                  <label htmlFor="target-margin" className="text-sm font-medium text-foreground">{isMarkup ? "Target Markup (%)" : "Target Gross Margin (%)"}</label>
                   <input
                     id="target-margin"
                     type="number"
@@ -493,21 +496,21 @@ export default function BusinessCalculators({ slug }: BusinessProps) {
               {/* Add Invoice Item */}
               <div className="grid grid-cols-3 gap-1.5 border-t border-border/50 pt-2">
                 <input
-                  placeholder="Desc"
+                  aria-label="Invoice item description" placeholder="Desc"
                   type="text"
                   value={newDesc}
                   onChange={(e) => setNewDesc(e.target.value)}
                   className="rounded border border-input bg-secondary/40 p-1 focus:outline-none col-span-2"
                 />
                 <input
-                  placeholder="Qty"
+                  aria-label="Invoice item quantity" placeholder="Qty"
                   type="number"
                   value={newQty}
                   onChange={(e) => setNewQty(Number(e.target.value))}
                   className="rounded border border-input bg-secondary/40 p-1 focus:outline-none"
                 />
                 <input
-                  placeholder="Rate (₹)"
+                  aria-label="Invoice item rate" placeholder="Rate (₹)"
                   type="number"
                   value={newRate}
                   onChange={(e) => setNewRate(Number(e.target.value))}
@@ -584,7 +587,7 @@ export default function BusinessCalculators({ slug }: BusinessProps) {
             )}
 
             {/* 3. Profit Margin / Markup Results */}
-            {activeSlug === "profit-margin-calculator" && (
+            {showMarginTool && (
               <div className="space-y-6">
                 <div>
                   <span className="text-xs text-muted block uppercase tracking-wider">Selling Price</span>

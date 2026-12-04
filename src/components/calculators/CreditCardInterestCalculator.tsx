@@ -37,7 +37,7 @@ export default function CreditCardInterestCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Outstanding balance"
               min="5000"
               max="1000000"
               step="5000"
@@ -66,7 +66,7 @@ export default function CreditCardInterestCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Monthly payment"
               min="500"
               max="100000"
               step="500"
@@ -113,7 +113,7 @@ export default function CreditCardInterestCalculator() {
               <span className="text-xs font-semibold tracking-wider text-muted uppercase">Time to Pay Off</span>
               {result.monthsToPayoff === -1 ? (
                 <div>
-                  <p className="mt-1 text-2xl font-heading font-bold text-destructive">Never (Balance is growing)</p>
+                  <p className="mt-1 text-2xl font-heading font-bold text-destructive">Balance remains unpaid within 50 years</p>
                   <p className="text-xs text-muted mt-2 leading-relaxed">
                     Your monthly payment is too low. It does not cover the accumulated monthly interest and new spending. Increase your payment or reduce spending.
                   </p>

@@ -6,6 +6,8 @@ export default function ContactForm() {
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
 
+  const [errorMessage, setErrorMessage] = useState("");
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !email || !message) return;
@@ -24,9 +26,12 @@ export default function ContactForm() {
         setEmail("");
         setMessage("");
       } else {
+        const data = await res.json();
+        setErrorMessage(data.error || "Failed to send message. Please try again.");
         setStatus("error");
       }
     } catch {
+      setErrorMessage("Failed to send message. Please try again.");
       setStatus("error");
     }
   };
@@ -39,6 +44,7 @@ export default function ContactForm() {
         <label htmlFor="contact-name" className="text-sm font-medium text-foreground">Name</label>
         <input
           id="contact-name"
+          maxLength={120}
           type="text"
           required
           value={name}
@@ -51,6 +57,7 @@ export default function ContactForm() {
         <label htmlFor="contact-email" className="text-sm font-medium text-foreground">Email</label>
         <input
           id="contact-email"
+          maxLength={254}
           type="email"
           required
           value={email}
@@ -63,6 +70,7 @@ export default function ContactForm() {
         <label htmlFor="contact-message" className="text-sm font-medium text-foreground">Message</label>
         <textarea
           id="contact-message"
+          maxLength={5000}
           rows={5}
           required
           value={message}
@@ -80,14 +88,14 @@ export default function ContactForm() {
       </button>
 
       {status === "success" && (
-        <div className="p-3 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-sm font-semibold text-center">
+        <div role="status" className="p-3 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-sm font-semibold text-center">
           Inquiry received! We will reply shortly.
         </div>
       )}
 
       {status === "error" && (
-        <div className="p-3 rounded-md bg-red-500/10 border border-red-500/20 text-red-500 text-sm font-semibold text-center">
-          Failed to send message. Please try again.
+        <div role="alert" className="p-3 rounded-md bg-red-500/10 border border-red-500/20 text-red-500 text-sm font-semibold text-center">
+          {errorMessage}
         </div>
       )}
     </form>

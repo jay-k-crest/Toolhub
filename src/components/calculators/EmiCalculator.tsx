@@ -40,7 +40,7 @@ export default function EmiCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Loan principal"
               min="100000"
               max="20000000"
               step="50000"
@@ -68,7 +68,7 @@ export default function EmiCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Annual interest rate"
               min="1"
               max="20"
               step="0.1"
@@ -95,7 +95,7 @@ export default function EmiCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Loan term in years"
               min="1"
               max="30"
               step="1"
@@ -161,7 +161,7 @@ export default function EmiCalculator() {
       {result.amortizationSchedule.length > 0 && (
         <div className="mt-8 border-t border-border pt-6">
           <h3 className="text-base font-semibold text-foreground mb-4">First 12 Months Amortization Schedule</h3>
-          <div className="overflow-x-auto rounded-lg border border-border">
+          <div tabIndex={0} aria-label="Loan repayment schedule" role="region" className="overflow-x-auto rounded-lg border border-border">
             <table className="min-w-full divide-y divide-border text-sm">
               <thead className="bg-secondary/40 font-medium text-muted">
                 <tr>

@@ -139,7 +139,7 @@ export default function DepositCalculator() {
                 />
               </div>
               <input
-                type="range"
+                type="range" aria-label="Monthly investment"
                 min="500"
                 max="500000"
                 step="500"
@@ -166,7 +166,7 @@ export default function DepositCalculator() {
                 />
               </div>
               <input
-                type="range"
+                type="range" aria-label="Loan principal"
                 min="5000"
                 max="10000000"
                 step="5000"
@@ -195,7 +195,7 @@ export default function DepositCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Annual interest rate"
               min="1"
               max="25"
               step="0.1"
@@ -224,7 +224,7 @@ export default function DepositCalculator() {
                 />
               </div>
               <input
-                type="range"
+                type="range" aria-label="Tenure months"
                 min="3"
                 max="120"
                 step="3"
@@ -251,7 +251,7 @@ export default function DepositCalculator() {
                 />
               </div>
               <input
-                type="range"
+                type="range" aria-label="Loan term in years"
                 min="1"
                 max="25"
                 step="1"

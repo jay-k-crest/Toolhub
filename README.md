@@ -1,49 +1,29 @@
-# Astro Starter Kit: Basics
+# ToolHub
+
+ToolHub is an Astro site for browser-based calculators, converters and developer tools. React powers the interactive tools, and the Vercel adapter serves admin pages, contact submissions, analytics and public chat imports.
+
+## Local development
+
+Use Node.js 22.12 or newer.
 
 ```sh
-npm create astro@latest -- --template basics
+npm ci
+npm run dev -- --background
+npm run astro -- dev status
+npm run astro -- dev logs
+npm run astro -- dev stop
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+`npm test` runs regression tests for the calculator, text and chat import fixes. `npm run build` regenerates `public/sitemap.xml` and builds the site for Vercel.
 
-## 🚀 Project Structure
+## Catalog and deployment
 
-Inside of your Astro project, you'll see the following folders and files:
+Tool metadata and FAQs live in `src/content/tools-static-fallback.ts`. The tool route in `src/pages/[category]/[tool].astro` selects the React component. Build again after changing public catalog data so tool pages, search and the sitemap use the updated catalog.
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
+The fixes use the existing Vercel project and require no new environment variables:
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+- `SITE_URL` sets the canonical origin and defaults to the ToolHub production domain.
+- `DATABASE_URL` enables Neon-backed catalog settings, analytics and contact submissions. Without it, the public tools use the bundled catalog. The contact form returns an unavailable message until persistence is configured.
+- `ADMIN_PASSWORD` and `JWT_SECRET` are the existing server-only admin settings.
 
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
-
-
-
+Markdown parsing, QR encoding and timezone handling are installed through `package-lock.json`. QR codes and pasted chat transcripts are processed in the browser. Public chat URL imports use the ToolHub endpoint to fetch a public ChatGPT or Claude share. Supported links may still depend on the provider making the conversation available.

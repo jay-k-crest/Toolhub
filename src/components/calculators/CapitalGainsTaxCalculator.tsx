@@ -97,7 +97,7 @@ export default function CapitalGainsTaxCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Quantity"
               min="1"
               max="10000"
               step="10"
@@ -122,7 +122,7 @@ export default function CapitalGainsTaxCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Holding period"
               min="1"
               max="120"
               step="1"

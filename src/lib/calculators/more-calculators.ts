@@ -1,3 +1,5 @@
+import { calculateIncomeTax } from "./finance-calculators";
+
 export interface SIPResult {
   totalInvestment: number;
   estimatedReturns: number;
@@ -173,29 +175,26 @@ export function calculateRD(
 ): RDResult {
   const r = rate / 100;
   const schedule = [];
-  let balance = 0;
   let totalInvestment = 0;
-  let accruedInterest = 0;
+  let balance = 0;
+  const monthlyRate = Math.expm1(Math.log1p(r / 4) / 3);
 
   for (let m = 1; m <= tenureMonths; m++) {
-    balance += monthlyInvestment;
+    balance = (balance + monthlyInvestment) * (1 + monthlyRate);
     totalInvestment += monthlyInvestment;
     
-    const monthlyRate = r / 12;
-    accruedInterest += balance * monthlyRate;
-
     schedule.push({
       month: m,
       investmentAmount: totalInvestment,
-      interestEarned: Math.round(accruedInterest),
-      endingBalance: Math.round(totalInvestment + accruedInterest),
+      interestEarned: Math.round(balance - totalInvestment),
+      endingBalance: Math.round(balance),
     });
   }
 
   return {
     totalInvestment,
-    interestEarned: Math.round(accruedInterest),
-    totalValue: Math.round(totalInvestment + accruedInterest),
+    interestEarned: Math.round(balance - totalInvestment),
+    totalValue: Math.round(balance),
     schedule: schedule.filter((_, idx) => (idx + 1) % 12 === 0 || idx === tenureMonths - 1),
   };
 }
@@ -266,88 +265,9 @@ export function calculateSalaryInHand(
 
   const grossSalary = ctc - employerPF;
 
-  const standardDeduction = regime === "new" ? 75000 : 50000;
-  
-  let totalDeductions = standardDeduction;
-  if (regime === "old") {
-    totalDeductions += Math.min(150000, deductions80C) + otherDeductions;
-  }
-  
-  const taxableIncome = Math.max(0, grossSalary - totalDeductions);
-
-  let tax = 0;
-  const slabs: Array<{ slab: string; rate: number; tax: number }> = [];
-
-  if (regime === "new") {
-    const limits = [300000, 600000, 900000, 1200000, 1500000];
-    const rates = [0, 0.05, 0.10, 0.15, 0.20, 0.30];
-    let prevLimit = 0;
-
-    for (let i = 0; i < limits.length; i++) {
-      const limit = limits[i];
-      if (taxableIncome > prevLimit) {
-        const taxableAmtInSlab = Math.min(taxableIncome, limit) - prevLimit;
-        const slabTax = taxableAmtInSlab * rates[i];
-        tax += slabTax;
-        slabs.push({
-          slab: `₹${prevLimit / 100000}L - ₹${limit / 100000}L`,
-          rate: rates[i] * 100,
-          tax: Math.round(slabTax),
-        });
-        prevLimit = limit;
-      }
-    }
-    if (taxableIncome > 1500000) {
-      const slabTax = (taxableIncome - 1500000) * 0.30;
-      tax += slabTax;
-      slabs.push({
-        slab: `Above ₹15L`,
-        rate: 30,
-        tax: Math.round(slabTax),
-      });
-    }
-
-    if (taxableIncome <= 700000) {
-      tax = 0;
-      slabs.forEach(s => s.tax = 0);
-    }
-  } else {
-    const limits = [250000, 500000, 1000000];
-    const rates = [0, 0.05, 0.20, 0.30];
-    let prevLimit = 0;
-
-    for (let i = 0; i < limits.length; i++) {
-      const limit = limits[i];
-      if (taxableIncome > prevLimit) {
-        const taxableAmtInSlab = Math.min(taxableIncome, limit) - prevLimit;
-        const slabTax = taxableAmtInSlab * rates[i];
-        tax += slabTax;
-        slabs.push({
-          slab: `₹${prevLimit / 100000}L - ₹${limit / 100000}L`,
-          rate: rates[i] * 100,
-          tax: Math.round(slabTax),
-        });
-        prevLimit = limit;
-      }
-    }
-    if (taxableIncome > 1000000) {
-      const slabTax = (taxableIncome - 1000000) * 0.30;
-      tax += slabTax;
-      slabs.push({
-        slab: `Above ₹10L`,
-        rate: 30,
-        tax: Math.round(slabTax),
-      });
-    }
-
-    if (taxableIncome <= 500000) {
-      tax = 0;
-      slabs.forEach(s => s.tax = 0);
-    }
-  }
-
-  const cess = tax * 0.04;
-  const totalTax = tax + cess;
+  const { totalDeductions, taxableIncome, slabs, cess, totalTax } = calculateIncomeTax(
+    grossSalary, regime, deductions80C, 0, otherDeductions
+  );
 
   const monthlyGross = grossSalary / 12;
   const monthlyPF = employeePF / 12;

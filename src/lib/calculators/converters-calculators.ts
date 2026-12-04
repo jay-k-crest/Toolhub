@@ -1,3 +1,5 @@
+import { Temporal } from "@js-temporal/polyfill";
+
 /**
  * Converters & Date Difference Calculators Logic
  */
@@ -8,38 +10,11 @@ export function convertTimeZone(
   fromZone: string,
   toZone: string
 ): string {
+  if (!dateTimeStr) return "Please select date and time";
   try {
-    if (!dateTimeStr) return "Please select date and time";
-    const [datePart, timePart] = dateTimeStr.split("T");
-    if (!datePart || !timePart) return "Invalid Date Format";
-    const [year, month, day] = datePart.split("-").map(Number);
-    const [hour, minute] = timePart.split(":").map(Number);
-
-    const utcDate = new Date(Date.UTC(year, month - 1, day, hour, minute, 0));
-
-    const fromFormatter = new Intl.DateTimeFormat("en-US", {
-      timeZone: fromZone,
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: false,
-    });
-
-    const parts = fromFormatter.formatToParts(utcDate);
-    const partMap: Record<string, number> = {};
-    parts.forEach((p) => {
-      if (p.type !== "literal") partMap[p.type] = Number(p.value);
-    });
-
-    const fromAsUtc = Date.UTC(partMap.year, partMap.month - 1, partMap.day, (partMap.hour || 0) % 24, partMap.minute || 0, 0);
-    const offsetDiff = fromAsUtc - utcDate.getTime();
-    const actualUtcTime = utcDate.getTime() - offsetDiff;
-    const finalDate = new Date(actualUtcTime);
-
-    const toFormatter = new Intl.DateTimeFormat("en-US", {
+    const local = Temporal.PlainDateTime.from(dateTimeStr);
+    const source = local.toZonedDateTime(fromZone, { disambiguation: "reject" });
+    return new Intl.DateTimeFormat("en-US", {
       timeZone: toZone,
       weekday: "short",
       year: "numeric",
@@ -50,12 +25,16 @@ export function convertTimeZone(
       second: "2-digit",
       hour12: true,
       timeZoneName: "short",
-    });
-
-    return toFormatter.format(finalDate);
-  } catch (e) {
-    return "Unsupported Time Zone";
+    }).format(source.epochMilliseconds);
+  } catch {
+    return "Enter a valid, unambiguous date and time in the selected zones.";
   }
+}
+
+export function toCalendarDate(value: Date | string): Temporal.PlainDate {
+  return typeof value === "string"
+    ? Temporal.PlainDate.from(value)
+    : Temporal.PlainDate.from({ year: value.getFullYear(), month: value.getMonth() + 1, day: value.getDate() });
 }
 
 // 2. Date Difference
@@ -67,45 +46,28 @@ export interface DateDiffResult {
   breakdown: string;
 }
 
-export function calculateDateDifference(d1: Date, d2: Date): DateDiffResult {
-  const t1 = d1.getTime();
-  const t2 = d2.getTime();
-  const diffMs = Math.abs(t2 - t1);
-  
-  const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-  const weeks = parseFloat((days / 7).toFixed(1));
-  const months = parseFloat((days / 30.437).toFixed(1));
-  const years = parseFloat((days / 365.25).toFixed(1));
-
-  // Calendar difference breakdown
-  const start = t1 < t2 ? d1 : d2;
-  const end = t1 < t2 ? d2 : d1;
-  
-  let yDiff = end.getFullYear() - start.getFullYear();
-  let mDiff = end.getMonth() - start.getMonth();
-  let dDiff = end.getDate() - start.getDate();
-
-  if (dDiff < 0) {
-    mDiff -= 1;
-    const prevMonth = new Date(end.getFullYear(), end.getMonth(), 0);
-    dDiff += prevMonth.getDate();
+export function calculateDateDifference(first: Date | string, second: Date | string): DateDiffResult {
+  try {
+    const a = toCalendarDate(first);
+    const b = toCalendarDate(second);
+    const [start, end] = Temporal.PlainDate.compare(a, b) <= 0 ? [a, b] : [b, a];
+    const days = start.until(end).days;
+    const calendar = start.until(end, { largestUnit: "years" });
+    return {
+      days,
+      weeks: Number((days / 7).toFixed(1)),
+      months: Number((days / 30.437).toFixed(1)),
+      years: Number((days / 365.25).toFixed(1)),
+      breakdown: `${calendar.years} year(s), ${calendar.months} month(s), ${calendar.days} day(s)`,
+    };
+  } catch {
+    return { days: 0, weeks: 0, months: 0, years: 0, breakdown: "Select valid calendar dates." };
   }
-  if (mDiff < 0) {
-    yDiff -= 1;
-    mDiff += 12;
-  }
-
-  return {
-    days,
-    weeks,
-    months,
-    years,
-    breakdown: `${yDiff} year(s), ${mDiff} month(s), ${dDiff} day(s)`,
-  };
 }
 
 // 3. Number to Words (Supports International & Indian Numbering)
 export function numberToWords(num: number, isIndianSystem: boolean = false): string {
+  if (!Number.isSafeInteger(num)) return "Enter a whole number in the safe integer range.";
   if (num === 0) return "Zero";
   if (num < 0) return "Minus " + numberToWords(Math.abs(num), isIndianSystem);
 
@@ -150,29 +112,20 @@ export function numberToWords(num: number, isIndianSystem: boolean = false): str
     return result.trim();
   } else {
     // International: Million, Billion
-    const billion = Math.floor(num / 1000000000);
-    let temp = num % 1000000000;
+    const magnitude = [
+      [1e15, "Quadrillion"], [1e12, "Trillion"], [1e9, "Billion"],
+      [1e6, "Million"], [1e3, "Thousand"],
+    ] as const;
+    const parts = [];
+    for (const [factor, name] of magnitude) {
+      const group = Math.floor(num / factor);
+      if (group) parts.push(`${helper(group)} ${name}`);
+      num %= factor;
+    }
+    if (num) parts.push(helper(num));
+    return parts.join(" ");
 
-    const million = Math.floor(temp / 1000000);
-    temp %= 1000000;
 
-    const thousand = Math.floor(temp / 1000);
-    temp %= 1000;
-
-    let result = "";
-    if (billion > 0) {
-      result += helper(billion) + " Billion ";
-    }
-    if (million > 0) {
-      result += helper(million) + " Million ";
-    }
-    if (thousand > 0) {
-      result += helper(thousand) + " Thousand ";
-    }
-    if (temp > 0) {
-      result += helper(temp);
-    }
-    return result.trim();
   }
 }
 
@@ -194,7 +147,7 @@ export function integerToRoman(num: number): string {
 export function romanToInteger(roman: string): number {
   const map: Record<string, number> = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
   let sum = 0;
-  const str = roman.toUpperCase();
+  const str = roman.trim().toUpperCase();
   for (let i = 0; i < str.length; i++) {
     const current = map[str[i]];
     const next = map[str[i + 1]];
@@ -206,7 +159,7 @@ export function romanToInteger(roman: string): number {
       sum += current;
     }
   }
-  return sum;
+  return integerToRoman(sum) === str ? sum : 0;
 }
 
 // 5. Data Storage Converter

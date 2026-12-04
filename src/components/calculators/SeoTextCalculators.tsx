@@ -6,6 +6,7 @@ import {
   checkMetaLength,
 } from "../../lib/calculators/seo-text-calculators";
 import { parseAndConvertUrl } from "../../lib/calculators/developer-tools";
+import { countWords } from "../../lib/calculators/math-calculators";
 import {
   Type,
   Link,
@@ -17,7 +18,6 @@ import {
   Copy,
   Check,
   Download,
-  ExternalLink,
   Sparkles,
 } from "lucide-react";
 
@@ -50,7 +50,10 @@ export default function SeoTextCalculators({ slug }: SeoTextProps) {
   // Lorem Ipsum states
   const [loremCount, setLoremCount] = useState(3);
   const [loremUnit, setLoremUnit] = useState<"paragraphs" | "sentences" | "words">("paragraphs");
-  const [loremResult, setLoremResult] = useState(() => generateLoremIpsum(3, "paragraphs"));
+  const [loremResult, setLoremResult] = useState("");
+  useEffect(() => {
+    if (slug === "lorem-ipsum-generator") setLoremResult(generateLoremIpsum(3, "paragraphs"));
+  }, [slug]);
 
   // Reading Time states
   const [readingText, setReadingText] = useState("ToolHub provides instant, private, browser-based computing tools across finance, health, math, unit converters, and developer utilities. All computations run 100% locally on your machine without transmitting any personal inputs to external cloud servers.");
@@ -62,6 +65,19 @@ export default function SeoTextCalculators({ slug }: SeoTextProps) {
   // QR Code states
   const [qrText, setQrText] = useState("https://www.toolhubs.me");
   const [qrSize, setQrSize] = useState<number>(200);
+  const [qrImage, setQrImage] = useState("");
+  const [qrError, setQrError] = useState("");
+  useEffect(() => {
+    if (activeSlug !== "qr-code-generator" || !qrText.trim()) return;
+    let current = true;
+    setQrImage("");
+    setQrError("");
+    import("qrcode")
+      .then(({ default: qr }) => qr.toDataURL(qrText, { width: qrSize, margin: 4 }))
+      .then((url) => { if (current) setQrImage(url); })
+      .catch(() => { if (current) setQrError("Could not encode this text. Try a shorter message."); });
+    return () => { current = false; };
+  }, [activeSlug, qrText, qrSize]);
 
   // URL Encoder / Decoder states
   const [urlInput, setUrlInput] = useState("https://example.com/search?query=developer+tools&category=web&sort=desc#results");
@@ -71,8 +87,8 @@ export default function SeoTextCalculators({ slug }: SeoTextProps) {
   const convertedCaseResult = convertCase(caseText, caseMode);
   const slugifiedResult = textToSlug(slugText);
   const metaCheckResult = checkMetaLength(metaTitle, metaDesc);
-  const wordsCount = readingText.trim() === "" ? 0 : readingText.trim().split(/\s+/).length;
-  const readingTimeSecs = Math.max(1, Math.round((wordsCount / 225) * 60));
+  const wordsCount = activeSlug === "reading-time-calculator" ? countWords(readingText) : 0;
+  const readingTimeSecs = Math.round((wordsCount / 225) * 60);
 
   const seoTextTools = [
     { slug: "case-converter", label: "Case Converter", icon: Type },
@@ -389,22 +405,23 @@ export default function SeoTextCalculators({ slug }: SeoTextProps) {
 
             {/* 6. QR Code Results */}
             {activeSlug === "qr-code-generator" && (
-              <div className="space-y-4 flex flex-col items-center">
+              <div className="space-y-4 flex flex-col items-center" aria-live="polite">
+                {qrText.trim() && qrImage ? <>
                 <div className="bg-white p-4 rounded-xl border border-border shadow-xs">
                   <img
                     alt="Live QR Code"
-                    src={`https://api.qrserver.com/v1/create-qr-code/?size=${qrSize}x${qrSize}&data=${encodeURIComponent(qrText || "https://www.toolhubs.me")}`}
+                    src={qrImage}
                     className="w-44 h-44 object-contain"
                   />
                 </div>
                 <a
-                  href={`https://api.qrserver.com/v1/create-qr-code/?size=600x600&data=${encodeURIComponent(qrText || "https://www.toolhubs.me")}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={qrImage}
+                  download="toolhub-qr-code.png"
                   className="py-2 px-4 rounded-lg bg-primary text-primary-foreground hover:bg-primary/95 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
                 >
-                  <ExternalLink className="h-3.5 w-3.5" /> Open Full-Res Download
+                  <Download className="h-3.5 w-3.5" /> Download PNG
                 </a>
+                </> : <p className="text-sm text-muted">{qrText.trim() ? qrError || "Generating QR code…" : "Enter text or a URL to generate a QR code."}</p>}
               </div>
             )}
 

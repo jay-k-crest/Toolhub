@@ -1,3 +1,5 @@
+import { annuityFactor } from "./emi-calculator";
+
 /**
  * Real Estate Calculators Logic
  */
@@ -19,20 +21,19 @@ export function calculateHomeAffordability(
   downPaymentPct: number = 20
 ): AffordabilityResult {
   const r = interestRateAnnual / 12 / 100;
-  const n = tenureYears * 12;
+  const n = Math.round(tenureYears * 12);
+  const factor = annuityFactor(r, n);
 
   // Max EMI borrower can pay
   const maxEMI = (monthlyIncome * (foirPct / 100)) - existingEMIs;
   const monthlyEMI = Math.max(0, maxEMI);
 
-  if (monthlyEMI <= 0 || r <= 0 || n <= 0) {
+  if (!Number.isFinite(monthlyEMI) || monthlyEMI <= 0 || !factor || downPaymentPct >= 100) {
     return { maxLoanAmount: 0, maxPropertyPrice: 0, downPaymentNeeded: 0, monthlyEMI: 0 };
   }
 
   // Reverse EMI formula: P = EMI * [ (1+r)^n - 1 ] / [ r * (1+r)^n ]
-  const num = Math.pow(1 + r, n) - 1;
-  const den = r * Math.pow(1 + r, n);
-  const maxLoanAmount = Math.round(monthlyEMI * (num / den));
+  const maxLoanAmount = Math.round(monthlyEMI * factor);
 
   // Max property price = Loan / (1 - downPaymentPct/100)
   const maxPropertyPrice = Math.round(maxLoanAmount / (1 - downPaymentPct / 100));
@@ -65,7 +66,7 @@ export function calculateStampDuty(
 ): { stampDuty: number; registrationFee: number; totalCost: number } {
   let rate = customRatePct;
   const stateData = stateStampDutyRates[stateKey.toLowerCase()];
-  if (stateData) {
+  if (stateData && stateKey.toLowerCase() !== "custom") {
     rate = stateData[gender] || stateData.male;
   }
 

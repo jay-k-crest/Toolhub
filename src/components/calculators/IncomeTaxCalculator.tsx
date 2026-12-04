@@ -39,7 +39,7 @@ export default function IncomeTaxCalculator() {
               className="w-full rounded-md border border-input bg-card px-3 py-1.5 text-right text-sm font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
             <input
-              type="range"
+              type="range" aria-label="Gross income"
               min="100000"
               max="5000000"
               step="25000"
@@ -156,6 +156,12 @@ export default function IncomeTaxCalculator() {
                     <span>Rebate (Section 87A):</span>
                     <span className="font-semibold text-foreground tabular-nums">-{formatCurrency(newRegime.rebate87A)}</span>
                   </div>
+                  {!!newRegime.marginalRelief && (
+                    <div className="flex justify-between">
+                      <span>Marginal relief</span>
+                      <span className="font-semibold text-foreground tabular-nums">-{formatCurrency(newRegime.marginalRelief)}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between">
                     <span>Health & Education Cess (4%):</span>
                     <span className="font-semibold text-foreground tabular-nums">{formatCurrency(newRegime.cess)}</span>

@@ -73,60 +73,22 @@ export default function DeveloperAiCalculators({ slug }: DeveloperAiProps) {
   const [roleFilter, setRoleFilter] = useState<"all" | "user" | "assistant">("all");
   const [pdfGenerating, setPdfGenerating] = useState(false);
 
-  // Fetch URL with multi-layered proxy fallback
   const fetchUrlContent = async (targetUrl: string): Promise<string> => {
-    // 1. Try local server API endpoint
-    try {
-      const localRes = await fetch(`/api/fetch-chat?url=${encodeURIComponent(targetUrl)}`);
-      if (localRes.ok) {
-        const data = await localRes.json();
-        if (data.content && data.content.length > 50) {
-          return data.content;
-        }
-      }
-    } catch {
-      // Continue to next fallback
+    const response = await fetch(`/api/fetch-chat?url=${encodeURIComponent(targetUrl)}`, {
+      signal: AbortSignal.timeout(12_000),
+    });
+    const data = await response.json();
+    if (!response.ok || typeof data.content !== "string") {
+      throw new Error(data.error || "Could not load the public chat. Try pasting the transcript.");
     }
-
-    // 2. Try corsproxy.io
-    try {
-      const proxyRes = await fetch(`https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`);
-      if (proxyRes.ok) {
-        const text = await proxyRes.text();
-        if (text && text.length > 50) return text;
-      }
-    } catch {
-      // Continue to next fallback
-    }
-
-    // 3. Try codetabs proxy
-    try {
-      const codetabsRes = await fetch(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`);
-      if (codetabsRes.ok) {
-        const text = await codetabsRes.text();
-        if (text && text.length > 50) return text;
-      }
-    } catch {
-      // Continue to next fallback
-    }
-
-    // 4. Try allorigins.win
-    try {
-      const alloriginsRes = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`);
-      if (alloriginsRes.ok) {
-        const data = await alloriginsRes.json();
-        if (data.contents && data.contents.length > 50) return data.contents;
-      }
-    } catch {
-      // All proxies failed
-    }
-
-    throw new Error("CORS_BLOCK");
+    return data.content;
   };
 
   const handleParseChat = async (overrideContent?: string) => {
     setParseError("");
     setIsParsing(true);
+    setParsedChatMessages([]);
+    setDetectedFormat("");
 
     let contentToParse = (overrideContent ?? chatRawContent).trim();
 
@@ -188,11 +150,8 @@ export default function DeveloperAiCalculators({ slug }: DeveloperAiProps) {
           setChatTitle(parsed.title);
         }
       }
-    } catch (err: any) {
-      setParseError(
-        "Could not fetch this link (possible CORS restriction). " +
-        "Try opening the link, copying all text (Ctrl+A → Ctrl+C), and pasting it below."
-      );
+    } catch (error) {
+      setParseError(error instanceof Error ? error.message : "Could not load the public chat.");
     } finally {
       setIsFetchingLink(false);
       setIsParsing(false);
@@ -247,7 +206,10 @@ export default function DeveloperAiCalculators({ slug }: DeveloperAiProps) {
   // ========================================================
   const [jwtBits, setJwtBits] = useState<256 | 384 | 512>(256);
   const [jwtEncoding, setJwtEncoding] = useState<"base64" | "base64url" | "hex" | "plain">("base64");
-  const [jwtResult, setJwtResult] = useState(() => generateJWTSecret(256, "base64"));
+  const [jwtResult, setJwtResult] = useState("");
+  useEffect(() => {
+    if (slug === "jwt-secret-generator") setJwtResult(generateJWTSecret(256, "base64"));
+  }, [slug]);
 
   // ========================================================
   // 3. JSON FORMATTER & VALIDATOR STATES
@@ -387,9 +349,11 @@ console.log(greeting);
                     setChatLink(e.target.value);
                     if (parseError) setParseError("");
                   }}
+                  aria-describedby="chat-link-privacy"
                   placeholder="https://chatgpt.com/share/... or https://claude.ai/share/..."
                   className="w-full rounded-lg border border-input bg-card px-3.5 py-2 text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 />
+                <p id="chat-link-privacy" className="text-xs text-muted">ToolHub fetches public ChatGPT or Claude links. Pasted transcripts stay in your browser.</p>
               </div>
 
               {/* Raw Content Textarea */}
@@ -637,14 +601,14 @@ console.log(greeting);
                         <Search className="h-3 w-3 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted" />
                         <input
                           type="text"
-                          value={chatSearchFilter}
+                          aria-label="Filter messages" value={chatSearchFilter}
                           onChange={(e) => setChatSearchFilter(e.target.value)}
                           placeholder="Filter text..."
                           className="w-full text-[11px] rounded-md border border-input bg-card pl-7 pr-2 py-1 text-foreground focus:outline-none"
                         />
                       </div>
                       <select
-                        value={roleFilter}
+                        aria-label="Filter by speaker" value={roleFilter}
                         onChange={(e) => setRoleFilter(e.target.value as any)}
                         className="text-[11px] rounded-md border border-input bg-card px-2 py-1 text-foreground focus:outline-none"
                       >
@@ -817,7 +781,7 @@ console.log(greeting);
             </div>
 
             <textarea
-              value={jsonInput}
+              aria-label="JSON input" value={jsonInput}
               onChange={(e) => setJsonInput(e.target.value)}
               rows={12}
               placeholder="Paste raw JSON here..."
@@ -842,7 +806,7 @@ console.log(greeting);
 
               <textarea
                 readOnly
-                value={jsonProcessed.formatted}
+                aria-label="Formatted JSON" value={jsonProcessed.formatted}
                 rows={12}
                 className="w-full rounded-lg border border-border bg-card p-3 font-mono text-xs text-foreground select-all leading-relaxed focus:outline-none"
               />
@@ -916,7 +880,7 @@ console.log(greeting);
             </div>
 
             <textarea
-              value={b64Text}
+              aria-label="Base64 tool input" value={b64Text}
               onChange={(e) => {
                 setB64Text(e.target.value);
                 setB64Encoded(b64Mode === "encode" ? encodeBase64(e.target.value, b64UrlSafe) : decodeBase64(e.target.value, b64UrlSafe));
@@ -948,7 +912,7 @@ console.log(greeting);
               </span>
               <textarea
                 readOnly
-                value={b64Encoded}
+                aria-label="Base64 tool output" value={b64Encoded}
                 rows={8}
                 className="w-full rounded-lg border border-border bg-card p-3 font-mono text-xs text-primary select-all leading-relaxed focus:outline-none break-all"
               />
@@ -1043,7 +1007,7 @@ console.log(greeting);
               </button>
             </div>
             <textarea
-              value={mdInput}
+              aria-label="Markdown input" value={mdInput}
               onChange={(e) => setMdInput(e.target.value)}
               rows={16}
               className="w-full rounded-lg border border-input bg-card p-3.5 font-mono text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring leading-relaxed"
@@ -1067,8 +1031,8 @@ console.log(greeting);
               </button>
             </div>
             <div
-              className="rounded-lg border border-border bg-secondary/10 p-4 max-h-[350px] overflow-y-auto prose dark:prose-invert prose-sm text-foreground text-xs leading-relaxed"
-              dangerouslySetInnerHTML={{ __html: markdownToHtml(mdInput) }}
+              className="markdown-preview rounded-lg border border-border bg-secondary/10 p-4 max-h-[350px] overflow-y-auto text-foreground text-sm leading-relaxed"
+              dangerouslySetInnerHTML={{ __html: markdownToHtml(mdInput, true) }}
             />
           </div>
         </div>

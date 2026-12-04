@@ -1398,7 +1398,7 @@ export const toolsFallback: ToolFallback[] = [
     introContent: "Import chat transcripts, OpenAI/Claude export files, or public links to view, filter, edit, and export conversations to JSON, Markdown (.md), PDF, or CSV.",
     faq: [
       { q: "Which formats can I export to?", a: "You can download your structured conversation as JSON (.json), Markdown (.md), PDF document, Plain Text (.txt), CSV spreadsheet, or HTML." },
-      { q: "Is my conversation private?", a: "Yes. 100% of the parsing and document rendering occurs entirely in your browser without transmitting your chats to external servers." },
+      { q: "Is my conversation private?", a: "Pasted transcripts are parsed and exported in your browser. Public share links are sent to ToolHub so it can fetch the conversation from ChatGPT or Claude." },
       { q: "What chat platforms are supported?", a: "ChatGPT (Next.js data exports, share links), Claude exports, Gemini transcripts, DeepSeek transcripts, and plain dialogue formats." }
     ],
     displayOrder: 93,

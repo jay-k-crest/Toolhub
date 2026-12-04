@@ -69,17 +69,19 @@ export default function CurrencyConverter() {
   const fetchRates = async () => {
     try {
       setLoading(true);
-      const res = await fetch("https://open.er-api.com/v6/latest/USD");
+      const res = await fetch("https://open.er-api.com/v6/latest/USD", { signal: AbortSignal.timeout(8000) });
       if (!res.ok) throw new Error("Rates API unreachable");
       const data = await res.json();
-      if (data && data.rates) {
-        setRates(data.rates);
-        const dt = new Date(data.time_last_update_utc || Date.now());
-        setLastUpdated(dt.toLocaleDateString() + " " + dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+      const dt = new Date(data.time_last_update_utc);
+      if (!Number.isFinite(dt.getTime()) || data.rates?.USD !== 1 ||
+          !Object.keys(FALLBACK_RATES).every((code) => Number.isFinite(data.rates[code]) && data.rates[code] > 0)) {
+        throw new Error("Incomplete exchange rate response");
       }
+      setRates(data.rates);
+      setLastUpdated(dt.toLocaleDateString() + " " + dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
     } catch {
       setRates(FALLBACK_RATES);
-      setLastUpdated("Live fallback mode");
+      setLastUpdated("Offline estimates");
     } finally {
       setLoading(false);
     }
@@ -89,8 +91,8 @@ export default function CurrencyConverter() {
     fetchRates();
   }, []);
 
-  const rateFromUsd = rates[fromCurrency] || FALLBACK_RATES[fromCurrency] || 1;
-  const rateToUsd = rates[toCurrency] || FALLBACK_RATES[toCurrency] || 1;
+  const rateFromUsd = rates[fromCurrency];
+  const rateToUsd = rates[toCurrency];
   const exchangeRate = rateToUsd / rateFromUsd;
   const convertedValue = (amount / rateFromUsd) * rateToUsd;
 
@@ -130,7 +132,7 @@ export default function CurrencyConverter() {
             <input
               type="number"
               min="0"
-              value={amount}
+              aria-label="Amount to convert" value={amount}
               onChange={(e) => setAmount(Math.max(0, Number(e.target.value)))}
               className="w-full rounded-lg border border-input bg-secondary/20 px-3.5 py-2.5 text-base font-bold font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
@@ -193,7 +195,7 @@ export default function CurrencyConverter() {
             </div>
             {lastUpdated && (
               <span className="text-[10px] text-muted block mt-0.5">
-                Market rates updated: {lastUpdated}
+                {lastUpdated === "Offline estimates" ? lastUpdated : `Market rates updated: ${lastUpdated}`}
               </span>
             )}
           </div>

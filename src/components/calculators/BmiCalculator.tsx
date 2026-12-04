@@ -64,7 +64,7 @@ export default function BmiCalculator() {
                   className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
                 <input
-                  type="range"
+                  type="range" aria-label="Weight"
                   min="30"
                   max="150"
                   value={weight}
@@ -87,7 +87,7 @@ export default function BmiCalculator() {
                   className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
                 <input
-                  type="range"
+                  type="range" aria-label="Height cm"
                   min="100"
                   max="220"
                   value={heightCm}
@@ -112,7 +112,7 @@ export default function BmiCalculator() {
                   className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
                 <input
-                  type="range"
+                  type="range" aria-label="Weight lbs"
                   min="60"
                   max="330"
                   value={weightLbs}

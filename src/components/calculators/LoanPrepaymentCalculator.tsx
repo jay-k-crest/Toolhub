@@ -66,7 +66,7 @@ export default function LoanPrepaymentCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Loan amount"
               min="100000"
               max="20000000"
               step="100000"
@@ -117,7 +117,7 @@ export default function LoanPrepaymentCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Months paid"
               min="0"
               max={tenureYears * 12 - 1}
               step="1"
@@ -142,7 +142,7 @@ export default function LoanPrepaymentCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Prepayment amount"
               min="10000"
               max="5000000"
               step="10000"

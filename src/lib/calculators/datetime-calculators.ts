@@ -1,11 +1,13 @@
+import { toCalendarDate } from "./converters-calculators";
+
 /**
  * Date & Time Calculators Logic
  */
 
 // 1. Working Days Calculator
 export function calculateWorkingDays(
-  startDate: Date,
-  endDate: Date,
+  startDate: Date | string,
+  endDate: Date | string,
   excludeWeekends: boolean = true,
   holidaysList: string[] = [] // Array of "YYYY-MM-DD"
 ): {
@@ -14,58 +16,32 @@ export function calculateWorkingDays(
   weekends: number;
   holidaysCount: number;
 } {
-  const start = new Date(startDate.getTime());
-  const end = new Date(endDate.getTime());
-  
-  if (start.getTime() > end.getTime()) {
-    // Swap
-    const temp = new Date(start.getTime());
-    start.setTime(end.getTime());
-    end.setTime(temp.getTime());
-  }
-
-  // Normalize hours
-  start.setHours(0, 0, 0, 0);
-  end.setHours(0, 0, 0, 0);
-
-  const oneDayMs = 24 * 60 * 60 * 1000;
-  const totalDays = Math.round((end.getTime() - start.getTime()) / oneDayMs) + 1; // Inclusive
-
-  let workingDays = 0;
-  let weekends = 0;
-  let holidaysCount = 0;
-
-  const parsedHolidays = holidaysList.map(h => {
-    const d = new Date(h);
-    d.setHours(0, 0, 0, 0);
-    return d.getTime();
-  });
-
-  const current = new Date(start.getTime());
-  while (current.getTime() <= end.getTime()) {
-    const dayOfWeek = current.getDay(); // 0 = Sunday, 6 = Saturday
-    const isWeekend = excludeWeekends && (dayOfWeek === 0 || dayOfWeek === 6);
-    
-    if (isWeekend) {
-      weekends++;
-    } else {
-      const isHoliday = parsedHolidays.includes(current.getTime());
-      if (isHoliday) {
-        holidaysCount++;
-      } else {
-        workingDays++;
+  try {
+    const first = toCalendarDate(startDate);
+    const second = toCalendarDate(endDate);
+    const [start, end] = first.until(second).days >= 0 ? [first, second] : [second, first];
+    const totalDays = start.until(end).days + 1;
+    const wholeWeeks = Math.floor(totalDays / 7);
+    let weekends = excludeWeekends ? wholeWeeks * 2 : 0;
+    for (let day = 0; excludeWeekends && day < totalDays % 7; day++) {
+      if ((start.dayOfWeek - 1 + day) % 7 >= 5) weekends++;
+    }
+    let holidaysCount = 0;
+    for (const holiday of new Set(holidaysList)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(holiday)) continue;
+      try {
+        const date = toCalendarDate(holiday);
+        if (start.until(date).days >= 0 && date.until(end).days >= 0 && (!excludeWeekends || date.dayOfWeek < 6)) {
+          holidaysCount++;
+        }
+      } catch {
+        // Ignore invalid dates in the optional holiday list.
       }
     }
-    
-    current.setTime(current.getTime() + oneDayMs);
+    return { totalDays, workingDays: totalDays - weekends - holidaysCount, weekends, holidaysCount };
+  } catch {
+    return { totalDays: 0, workingDays: 0, weekends: 0, holidaysCount: 0 };
   }
-
-  return {
-    totalDays,
-    workingDays,
-    weekends,
-    holidaysCount,
-  };
 }
 
 // 2. Timezone Meeting Planner
@@ -80,15 +56,26 @@ export interface HourOverlapSlot {
 }
 
 export function planMeetingOverlap(
-  baseDate: Date,
+  baseDate: Date | string,
   selectedZones: string[]
 ): HourOverlapSlot[] {
   const slots: HourOverlapSlot[] = [];
 
-  // Loop through 24 hours of the day
-  for (let h = 0; h < 24; h++) {
-    const checkDate = new Date(baseDate.getTime());
-    checkDate.setHours(h, 0, 0, 0);
+  let start: number;
+  let end: number;
+  const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  try {
+    const day = toCalendarDate(baseDate);
+    start = day.toZonedDateTime(localZone).epochMilliseconds;
+    end = day.add({ days: 1 }).toZonedDateTime(localZone).epochMilliseconds;
+  } catch {
+    return slots;
+  }
+  const localTime = new Intl.DateTimeFormat("en-US", {
+    hour: "numeric", minute: "2-digit", timeZoneName: "short",
+  });
+  for (let instant = start; instant < end; instant += 3_600_000) {
+    const checkDate = new Date(instant);
 
     const zonesData = selectedZones.map((zone) => {
       // Get hour in target zone
@@ -122,12 +109,9 @@ export function planMeetingOverlap(
       };
     });
 
-    const ampm = h >= 12 ? "PM" : "AM";
-    const displayHour = h % 12 === 0 ? 12 : h % 12;
-
     slots.push({
-      hour24: h,
-      label: `${displayHour}:00 ${ampm}`,
+      hour24: checkDate.getHours(),
+      label: localTime.format(checkDate),
       zones: zonesData,
     });
   }

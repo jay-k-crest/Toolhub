@@ -37,7 +37,7 @@ const popularSlugs = [
   "currency-converter"
 ];
 
-const popularTools = tools.filter(t => popularSlugs.includes(t.slug));
+const popularTools = tools.filter(t => t.isActive && popularSlugs.includes(t.slug));
 
 // Calculate counts per category
 const categoryCounts = categories.reduce((acc, cat) => {
@@ -146,7 +146,7 @@ const orgLd = {
             </div>
             
             <div class="mt-4 pt-3 flex items-center justify-between text-xs">
-              <span class="text-primary/70 font-semibold uppercase tracking-wider text-[10px]">
+              <span class="text-primary font-semibold uppercase tracking-wider text-[10px]">
                 {categories.find(c => c.slug === tool.categorySlug)?.name || ""}
               </span>
               <span class="text-primary font-bold inline-flex items-center gap-0.5">

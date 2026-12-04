@@ -871,7 +871,11 @@ export function exportToPlainText(messages: ChatMessage[], title: string = "Expo
  * Exporter: Spreadsheet CSV (.csv)
  */
 export function exportToCSV(messages: ChatMessage[]): string {
-  const escapeCsv = (str: string) => `"${(str || "").replace(/"/g, '""')}"`;
+  const escapeCsv = (str: string) => {
+    const value = str || "";
+    const text = /^[\u0000-\u0020]*[=+\-@＝＋－＠]|^[\t\r\n]/u.test(value) ? "'" + value : value;
+    return `"${text.replace(/"/g, '""')}"`;
+  };
   const headers = ["Index", "Role", "Message Text", "Timestamp"];
   const rows = messages.map((m, idx) => [
     idx + 1,

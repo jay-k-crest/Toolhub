@@ -6,6 +6,7 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "test": "node --import tsx --test tests/review-regressions.test.ts",
     "dev": "astro dev",
     "build": "npx tsx src/scripts/build-sitemap.ts && astro build",
     "preview": "astro preview",
@@ -19,6 +20,7 @@
     "@astrojs/vercel": "^11.0.5",
     "@fontsource/inter": "^5.2.8",
     "@fontsource/manrope": "^5.2.8",
+    "@js-temporal/polyfill": "^0.5.1",
     "@neondatabase/serverless": "^1.1.0",
     "@radix-ui/react-accordion": "^1.2.16",
     "@radix-ui/react-dialog": "^1.1.19",
@@ -43,6 +45,8 @@
     "jspdf": "^4.2.1",
     "lucide-astro": "^0.556.0",
     "lucide-react": "^1.24.0",
+    "markdown-it": "^15.0.3",
+    "qrcode": "^1.5.4",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "tailwind-merge": "^3.6.0",
@@ -50,6 +54,8 @@
     "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
+    "@types/markdown-it": "^14.2.0",
+    "@types/qrcode": "^1.5.6",
     "tsx": "^4.23.12"
   }
 }

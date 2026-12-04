@@ -3,6 +3,7 @@ import { db } from "../../../lib/db";
 import { pageViews } from "../../../lib/schema";
 import { eq } from "drizzle-orm";
 import crypto from "crypto";
+import { getToolBySlug, getCategoryBySlug } from "../../../lib/data";
 
 export const prerender = false;
 
@@ -12,7 +13,7 @@ export const POST: APIRoute = async (context) => {
     const body = await request.json();
     const { pathname } = body;
 
-    if (!pathname) {
+    if (typeof pathname !== "string" || pathname.length > 200 || !/^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)?\/?)?$/.test(pathname)) {
       return new Response(
         JSON.stringify({ error: "Missing required fields" }),
         { status: 400, headers: { "Content-Type": "application/json" } }
@@ -27,8 +28,17 @@ export const POST: APIRoute = async (context) => {
       );
     }
 
+    const normalized = pathname.replace(/\/$/, "");
+    if (!["", "/about", "/contact", "/privacy-policy", "/terms-of-service"].includes(normalized)) {
+      const [, category, slug] = normalized.split("/");
+      const exists = slug
+        ? (await getToolBySlug(slug))?.categorySlug === category
+        : Boolean(await getCategoryBySlug(category));
+      if (!exists) return Response.json({ error: "Unknown public page." }, { status: 400 });
+    }
+
     // Generate stable visitor ID by hashing client IP + User-Agent (GDPR/privacy-safe)
-    const clientIp = request.headers.get("x-forwarded-for") || clientAddress || "127.0.0.1";
+    const clientIp = clientAddress || "unknown";
     const userAgent = request.headers.get("user-agent") || "";
     const visitorId = crypto
       .createHash("sha256")
@@ -54,9 +64,6 @@ export const POST: APIRoute = async (context) => {
         pathname,
         isNewVisitor,
       });
-      console.log(`Page view logged: ${pathname} (Visitor: ${visitorId.substring(0, 8)}, New: ${isNewVisitor})`);
-    } else {
-      console.log("Database not configured. Logged page view:", { visitorId, pathname, isNewVisitor });
     }
 
     return new Response(

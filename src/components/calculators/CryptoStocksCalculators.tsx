@@ -174,14 +174,14 @@ export default function CryptoStocksCalculators({ slug }: CryptoStocksProps) {
                 <span className="text-xs font-bold text-muted uppercase block">Add Purchase Batch</span>
                 <div className="grid grid-cols-2 gap-2">
                   <input
-                    placeholder="Price per Share ($)"
+                    aria-label="Price per share" placeholder="Price per Share ($)"
                     type="number"
                     value={newPrice}
                     onChange={(e) => setNewPrice(Number(e.target.value))}
                     className="rounded-md border border-input bg-secondary/35 p-1.5 text-xs text-foreground focus:outline-none"
                   />
                   <input
-                    placeholder="Shares Count"
+                    aria-label="Number of shares" placeholder="Shares Count"
                     type="number"
                     value={newShares}
                     onChange={(e) => setNewShares(Number(e.target.value))}

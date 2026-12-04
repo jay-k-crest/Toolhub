@@ -83,7 +83,7 @@ export default function SalaryToInHandCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Annual cost to company"
               min="150000"
               max="10000000"
               step="50000"
@@ -110,7 +110,7 @@ export default function SalaryToInHandCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Basic percent"
               min="30"
               max="70"
               step="5"

@@ -42,7 +42,7 @@ export default function PpfCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Annual deposit"
               min="500"
               max="150000"
               step="500"
@@ -72,7 +72,7 @@ export default function PpfCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Annual interest rate"
               min="5"
               max="15"
               step="0.1"
@@ -103,7 +103,7 @@ export default function PpfCalculator() {
               />
             </div>
             <input
-              type="range"
+              type="range" aria-label="Loan term in years"
               min="15"
               max="50"
               step="1"
